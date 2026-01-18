@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Solana</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .faucet-svg {
+            width: 180px;
+            height: 180px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            position: relative;
+        }
+
+        .faucet-svg:active {
+            transform: scale(0.98);
+        }
+
+        .title-section {
+            flex: 1;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            color: #ccc;
+            font-weight: normal;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            color: #555;
+            margin-bottom: 20px;
+        }
+
+        .instruction {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .wallet-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .wallet-label {
+            color: #666;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .wallet-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            margin-bottom: 15px;
+        }
+
+        .wallet-btn {
+            background: #9945FF;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .wallet-btn:hover {
+            background: #7d3ad4;
+        }
+
+        .wallet-btn.connected {
+            background: #14F195;
+            color: #000;
+        }
+
+        .info-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+
+        .info-section h2 {
+            color: #333;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .info-section p {
+            color: #666;
+            line-height: 1.7;
+        }
+
+        .water-stream {
+            position: absolute;
+            width: 6px;
+            background: linear-gradient(180deg, rgba(100, 200, 255, 0.8) 0%, rgba(100, 200, 255, 0) 100%);
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .water-stream.active {
+            opacity: 1;
+            animation: waterFlow 0.5s ease-in-out;
+        }
+
+        @keyframes waterFlow {
+            from { height: 0; }
+            to { height: 150px; }
+        }
+
+        .reward-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 50px 70px;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            text-align: center;
+        }
+
+        .reward-popup.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .reward-popup h2 {
+            color: #333;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .reward-label {
+            color: #666;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .reward-amount {
+            font-size: 4rem;
+            color: #14F195;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 8px rgba(20, 241, 149, 0.3);
+        }
+
+        .claim-btn {
+            background: linear-gradient(135deg, #14F195 0%, #9945FF 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(153, 69, 255, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .claim-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .status-message.error {
+            background: #fee;
+            color: #c33;
+        }
+
+        .status-message.success {
+            background: #efe;
+            color: #3a3;
+        }
+
+        .status-message.info {
+            background: #eef;
+            color: #33c;
+        }
+
+        .available-count {
+            color: #999;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <div id="faucetContainer" style="position: relative;">
+                <svg class="faucet-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Faucet body -->
+                    <ellipse cx="100" cy="60" rx="45" ry="35" fill="#b33" stroke="#8b2525" stroke-width="2"/>
+                    <ellipse cx="100" cy="60" rx="40" ry="30" fill="#d44"/>
+                    <ellipse cx="100" cy="55" rx="35" ry="25" fill="#e55" opacity="0.7"/>
+                    
+                    <!-- Top knob -->
+                    <circle cx="100" cy="45" r="12" fill="#8b2525"/>
+                    <circle cx="100" cy="45" r="8" fill="#a33"/>
+                    <rect x="95" y="30" width="10" height="18" fill="#8b2525" rx="2"/>
+                    
+                    <!-- Spout connection -->
+                    <rect x="85" y="75" width="30" height="15" fill="#999" stroke="#777" stroke-width="1.5"/>
+                    <rect x="87" y="77" width="26" height="11" fill="#bbb"/>
+                    
+                    <!-- Spout pipe -->
+                    <rect x="90" y="88" width="20" height="70" fill="#999" stroke="#777" stroke-width="2" rx="3"/>
+                    <rect x="92" y="90" width="16" height="66" fill="#bbb" rx="2"/>
+                    <rect x="94" y="92" width="4" height="62" fill="#ddd"/>
+                    <rect x="102" y="92" width="4" height="62" fill="#888"/>
+                    
+                    <!-- Spout end -->
+                    <ellipse cx="100" cy="158" rx="12" ry="6" fill="#777"/>
+                    <ellipse cx="100" cy="158" rx="10" ry="5" fill="#999"/>
+                    <ellipse cx="100" cy="156" rx="8" ry="4" fill="#bbb"/>
+                    
+                    <!-- Handle -->
+                    <rect x="130" y="55" width="35" height="8" fill="#8b2525" rx="4"/>
+                    <rect x="130" y="56" width="35" height="6" fill="#b33" rx="3"/>
+                    <circle cx="130" cy="59" r="8" fill="#8b2525"/>
+                    <circle cx="130" cy="59" r="6" fill="#d44"/>
+                </svg>
+                <div class="water-stream" id="waterStream"></div>
+            </div>
+            
+            <div class="title-section">
+                <h1>Free Solana</h1>
+                <p class="subtitle">Get SOL from the Solana Faucet</p>
+                <p class="instruction">Click the faucet to claim free SOL! Connect your wallet, then click the faucet. You might receive <strong>0.02 SOL</strong> instantly!</p>
+            </div>
+        </div>
+
+        <div class="wallet-section">
+            <div class="wallet-label">Your Solana Address:</div>
+            <input type="text" class="wallet-input" id="walletInput" placeholder="Enter your Solana wallet address...">
+            <button class="wallet-btn" id="walletBtn">Connect Wallet</button>
+            <div class="status-message" id="statusMessage"></div>
+        </div>
+
+        <div class="available-count">🌊 Unlimited SOL available (for now...)</div>
+
+        <div class="info-section">
+            <h2>What is Solana?</h2>
+            <p>Solana is a high-performance blockchain supporting builders around the world creating crypto apps that scale. Solana is known for its fast transactions and low fees. This faucet gives you free SOL tokens to get started with the Solana ecosystem. Use these tokens to explore Solana dApps, NFTs, and DeFi platforms!</p>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="reward-popup" id="rewardPopup">
+        <h2>🎉 CONGRATULATIONS!</h2>
+        <p class="reward-label">YOU GOT</p>
+        <div class="reward-amount">0.02 SOL</div>
+        <button class="claim-btn" id="claimBtn">Claim Now!</button>
+    </div>
+
+    <script>
+        const walletBtn = document.getElementById('walletBtn');
+        const walletInput = document.getElementById('walletInput');
+        const faucetContainer = document.getElementById('faucetContainer');
+        const waterStream = document.getElementById('waterStream');
+        const rewardPopup = document.getElementById('rewardPopup');
+        const overlay = document.getElementById('overlay');
+        const claimBtn = document.getElementById('claimBtn');
+        const statusMessage = document.getElementById('statusMessage');
+
+        let walletConnected = false;
+
+        walletBtn.addEventListener('click', () => {
+            if (!walletConnected && walletInput.value.trim()) {
+                walletConnected = true;
+                walletBtn.textContent = 'Wallet Connected ✓';
+                walletBtn.classList.add('connected');
+                statusMessage.textContent = '✓ Wallet connected! Click the faucet to claim SOL';
+                statusMessage.className = 'status-message success';
+            } else if (!walletInput.value.trim()) {
+                statusMessage.textContent = '⚠ Please enter your Solana wallet address first';
+                statusMessage.className = 'status-message error';
+            }
+        });
+
+        faucetContainer.addEventListener('click', () => {
+            if (!walletConnected) {
+                statusMessage.textContent = '⚠ Please connect your wallet first!';
+                statusMessage.className = 'status-message error';
+                return;
+            }
+
+            // Water animation
+            waterStream.classList.add('active');
+            statusMessage.textContent = '💧 Dispensing SOL...';
+            statusMessage.className = 'status-message info';
+
+            // Random chance (40% to win)
+            const shouldReward = Math.random() < 0.4;
+            
+            setTimeout(() => {
+                waterStream.classList.remove('active');
+                
+                if (shouldReward) {
+                    showReward();
+                } else {
+                    statusMessage.textContent = '😔 No luck this time! Click again to try';
+                    statusMessage.className = 'status-message error';
+                }
+            }, 800);
+        });
+
+        function showReward() {
+            overlay.classList.add('show');
+            rewardPopup.classList.add('show');
+            statusMessage.textContent = '';
+        }
+
+        claimBtn.addEventListener('click', () => {
+            overlay.classList.remove('show');
+            rewardPopup.classList.remove('show');
+            statusMessage.textContent = '✅ Successfully claimed 0.02 SOL! Check your wallet.';
+            statusMessage.className = 'status-message success';
+            
+            // Reset after claim
+            setTimeout(() => {
+                walletConnected = false;
+                walletBtn.textContent = 'Connect Wallet';
+                walletBtn.classList.remove('connected');
+                walletInput.value = '';
+                statusMessage.textContent = '';
+            }, 5000);
+        });
+
+        overlay.addEventListener('click', () => {
+            overlay.classList.remove('show');
+            rewardPopup.classList.remove('show');
+        });
+    </script>
+</body>
+</html>
